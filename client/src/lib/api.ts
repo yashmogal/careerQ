@@ -141,6 +141,15 @@ export class ApiService {
   async deleteUser(id: string): Promise<void> {
     await authenticatedRequest('DELETE', `/api/users/${id}`);
   }
+
+  async updateDocument(id: string, updates: { title: string; department?: string; level?: string }): Promise<Document> {
+    const response = await authenticatedRequest('PUT', `/api/documents/${id}`, updates);
+    return response.json();
+  }
+
+  async deleteDocument(id: string): Promise<void> {
+    await authenticatedRequest('DELETE', `/api/documents/${id}`);
+  }
 }
 
 export const apiService = new ApiService();

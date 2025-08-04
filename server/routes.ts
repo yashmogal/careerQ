@@ -212,6 +212,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update document metadata
+  app.put("/api/documents/:id", authenticateToken, requireRole(['hr']), async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const { title, department, level } = req.body;
+      
+      if (!title?.trim()) {
+        return res.status(400).json({ message: "Title is required" });
+      }
+
+      const updates: any = { title: title.trim() };
+      if (department) updates.department = department;
+      if (level) updates.level = level;
+
+      const updatedDocument = await storage.updateDocument(id, updates);
+      if (!updatedDocument) {
+        return res.status(404).json({ message: "Document not found" });
+      }
+
+      res.json(updatedDocument);
+    } catch (error) {
+      console.error('Document update error:', error);
+      res.status(500).json({ message: "Failed to update document" });
+    }
+  });
+
+  // Delete document
+  app.delete("/api/documents/:id", authenticateToken, requireRole(['hr']), async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      
+      const success = await storage.deleteDocument(id);
+      if (!success) {
+        return res.status(404).json({ message: "Document not found" });
+      }
+
+      res.json({ message: "Document deleted successfully" });
+    } catch (error) {
+      console.error('Document delete error:', error);
+      res.status(500).json({ message: "Failed to delete document" });
+    }
+  });
+
   // Q&A Chat routes
   app.post("/api/chat/query", authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {

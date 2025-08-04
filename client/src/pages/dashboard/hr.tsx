@@ -4,17 +4,115 @@ import Navbar from '@/components/navbar';
 import DocumentUpload from '@/components/dashboard/document-upload';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { useQuery } from '@tanstack/react-query';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiService } from '@/lib/api';
-import { Upload, FileText, Users, TrendingUp } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { queryClient } from '@/lib/queryClient';
+import { Upload, FileText, Users, TrendingUp, Edit, Trash2 } from 'lucide-react';
 
 export default function HrDashboard() {
   const [activeTab, setActiveTab] = useState('upload');
+  const [editingDocument, setEditingDocument] = useState<any>(null);
+  const [deletingDocument, setDeletingDocument] = useState<any>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDepartment, setEditDepartment] = useState('');
+  const [editLevel, setEditLevel] = useState('');
+  const { toast } = useToast();
 
   const { data: documents, isLoading } = useQuery({
     queryKey: ['/api/documents'],
     queryFn: () => apiService.getDocuments(),
   });
+
+  const departments = [
+    'Engineering', 'Product', 'Design', 'Marketing', 'Sales', 
+    'Human Resources', 'Finance', 'Operations', 'Customer Success'
+  ];
+  const levels = [
+    'Entry Level', 'Junior', 'Mid Level', 'Senior', 'Lead', 
+    'Principal', 'Director', 'VP', 'Executive'
+  ];
+
+  const updateDocumentMutation = useMutation({
+    mutationFn: ({ id, updates }: { id: string; updates: any }) => 
+      apiService.updateDocument(id, updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/documents'] });
+      setEditingDocument(null);
+      toast({
+        title: "Document updated",
+        description: "The document has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update document.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteDocumentMutation = useMutation({
+    mutationFn: (id: string) => apiService.deleteDocument(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/documents'] });
+      setDeletingDocument(null);
+      toast({
+        title: "Document deleted",
+        description: "The document has been deleted successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete document.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleEditDocument = (doc: any) => {
+    setEditingDocument(doc);
+    setEditTitle(doc.title);
+    setEditDepartment(doc.department || '');
+    setEditLevel(doc.level || '');
+  };
+
+  const handleUpdateDocument = () => {
+    if (!editTitle.trim()) {
+      toast({
+        title: "Validation Error",
+        description: "Title is required.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    updateDocumentMutation.mutate({
+      id: editingDocument.id,
+      updates: {
+        title: editTitle.trim(),
+        department: editDepartment || undefined,
+        level: editLevel || undefined,
+      }
+    });
+  };
+
+  const handleDeleteDocument = (doc: any) => {
+    setDeletingDocument(doc);
+  };
+
+  const confirmDeleteDocument = () => {
+    if (deletingDocument) {
+      deleteDocumentMutation.mutate(deletingDocument.id);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -119,10 +217,23 @@ export default function HrDashboard() {
                           </p>
                         </div>
                         <div className="flex space-x-2">
-                          <Button variant="outline" size="sm">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleEditDocument(doc)}
+                            disabled={updateDocumentMutation.isPending}
+                          >
+                            <Edit className="h-4 w-4 mr-1" />
                             Edit
                           </Button>
-                          <Button variant="outline" size="sm" className="text-red-600">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="text-red-600"
+                            onClick={() => handleDeleteDocument(doc)}
+                            disabled={deleteDocumentMutation.isPending}
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
                             Delete
                           </Button>
                         </div>
@@ -138,6 +249,97 @@ export default function HrDashboard() {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Edit Document Dialog */}
+        <Dialog open={!!editingDocument} onOpenChange={() => setEditingDocument(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Edit Document</DialogTitle>
+              <DialogDescription>
+                Update the document metadata
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="editTitle">Document Title *</Label>
+                <Input
+                  id="editTitle"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  placeholder="e.g., Senior Software Engineer - Backend"
+                />
+              </div>
+              <div>
+                <Label htmlFor="editDepartment">Department</Label>
+                <Select value={editDepartment} onValueChange={setEditDepartment}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select department" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
+                    {departments.map((dept) => (
+                      <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="editLevel">Level</Label>
+                <Select value={editLevel} onValueChange={setEditLevel}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select level" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">None</SelectItem>
+                    {levels.map((level) => (
+                      <SelectItem key={level} value={level}>{level}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex gap-2 pt-4">
+                <Button 
+                  onClick={handleUpdateDocument}
+                  disabled={updateDocumentMutation.isPending}
+                  className="flex-1"
+                >
+                  {updateDocumentMutation.isPending ? 'Updating...' : 'Update Document'}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setEditingDocument(null)}
+                  disabled={updateDocumentMutation.isPending}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog open={!!deletingDocument} onOpenChange={() => setDeletingDocument(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Document</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete "{deletingDocument?.title}"? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleteDocumentMutation.isPending}>
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={confirmDeleteDocument}
+                disabled={deleteDocumentMutation.isPending}
+                className="bg-red-600 hover:bg-red-700"
+              >
+                {deleteDocumentMutation.isPending ? 'Deleting...' : 'Delete'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );

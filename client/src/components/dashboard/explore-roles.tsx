@@ -18,8 +18,8 @@ export default function ExploreRoles() {
   const { data: documents, isLoading } = useQuery({
     queryKey: ['/api/documents', { department: departmentFilter, level: levelFilter }],
     queryFn: () => apiService.getDocuments({ 
-      department: departmentFilter || undefined, 
-      level: levelFilter || undefined 
+      department: (departmentFilter && departmentFilter !== 'all-departments') ? departmentFilter : undefined, 
+      level: (levelFilter && levelFilter !== 'all-levels') ? levelFilter : undefined 
     }),
   });
 
@@ -80,7 +80,7 @@ export default function ExploreRoles() {
                 <SelectValue placeholder="All Departments" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Departments</SelectItem>
+                <SelectItem value="all-departments">All Departments</SelectItem>
                 {departments.map((dept) => (
                   <SelectItem key={dept} value={dept}>{dept}</SelectItem>
                 ))}
@@ -92,14 +92,14 @@ export default function ExploreRoles() {
                 <SelectValue placeholder="All Levels" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Levels</SelectItem>
+                <SelectItem value="all-levels">All Levels</SelectItem>
                 {levels.map((level) => (
                   <SelectItem key={level} value={level}>{level}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
 
-            {(departmentFilter || levelFilter) && (
+            {(departmentFilter && departmentFilter !== 'all-departments') || (levelFilter && levelFilter !== 'all-levels') ? (
               <Button
                 variant="outline"
                 onClick={() => {
@@ -109,7 +109,7 @@ export default function ExploreRoles() {
               >
                 Clear Filters
               </Button>
-            )}
+            ) : null}
           </div>
         </CardContent>
       </Card>

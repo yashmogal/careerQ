@@ -16,6 +16,8 @@ export interface IStorage {
   createDocument(document: InsertDocument): Promise<Document>;
   getDocuments(filters?: { department?: string; level?: string }): Promise<Document[]>;
   getDocument(id: string): Promise<Document | undefined>;
+  updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined>;
+  deleteDocument(id: string): Promise<boolean>;
   searchDocuments(query: string): Promise<Document[]>;
 
   // Query operations
@@ -91,6 +93,22 @@ export class SQLiteStorage implements IStorage {
 
   async getDocument(id: string): Promise<Document | undefined> {
     return db.select().from(schema.documents).where(eq(schema.documents.id, id)).get();
+  }
+
+  async updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined> {
+    const result = db.update(schema.documents)
+      .set(updates)
+      .where(eq(schema.documents.id, id))
+      .returning()
+      .get();
+    return result;
+  }
+
+  async deleteDocument(id: string): Promise<boolean> {
+    const result = db.delete(schema.documents)
+      .where(eq(schema.documents.id, id))
+      .run();
+    return result.changes > 0;
   }
 
   async searchDocuments(query: string): Promise<Document[]> {
