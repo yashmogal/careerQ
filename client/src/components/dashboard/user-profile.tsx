@@ -269,47 +269,45 @@ export default function UserProfile() {
                 Analyze Skill Gap
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden">
+            <DialogContent className="max-w-4xl max-h-[90vh]">
               <DialogHeader>
                 <DialogTitle>Skill Gap Analysis</DialogTitle>
                 <DialogDescription>
                   Enter your target role and required skills to get a personalized career roadmap
                 </DialogDescription>
               </DialogHeader>
-              <div className="flex flex-col h-full overflow-hidden">
-                <div className="space-y-4 mb-4">
-                  <div>
-                    <Label htmlFor="targetRole">Target Role</Label>
-                    <Input
-                      id="targetRole"
-                      placeholder="e.g., Senior Software Engineer, Product Manager"
-                      value={targetRole}
-                      onChange={(e) => setTargetRole(e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="requiredSkills">Required Skills (comma-separated)</Label>
-                    <Textarea
-                      id="requiredSkills"
-                      placeholder="e.g., Python, Machine Learning, System Design, Team Leadership"
-                      value={requiredSkills}
-                      onChange={(e) => setRequiredSkills(e.target.value)}
-                      rows={3}
-                    />
-                  </div>
-                  <Button 
-                    onClick={handleSkillGapAnalysis}
-                    disabled={skillGapMutation.isPending}
-                    className="w-full"
-                  >
-                    {skillGapMutation.isPending ? 'Analyzing...' : 'Generate Roadmap'}
-                  </Button>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="targetRole">Target Role</Label>
+                  <Input
+                    id="targetRole"
+                    placeholder="e.g., Senior Software Engineer, Product Manager"
+                    value={targetRole}
+                    onChange={(e) => setTargetRole(e.target.value)}
+                  />
                 </div>
+                <div>
+                  <Label htmlFor="requiredSkills">Required Skills (comma-separated)</Label>
+                  <Textarea
+                    id="requiredSkills"
+                    placeholder="e.g., Python, Machine Learning, System Design, Team Leadership"
+                    value={requiredSkills}
+                    onChange={(e) => setRequiredSkills(e.target.value)}
+                    rows={3}
+                  />
+                </div>
+                <Button 
+                  onClick={handleSkillGapAnalysis}
+                  disabled={skillGapMutation.isPending}
+                  className="w-full"
+                >
+                  {skillGapMutation.isPending ? 'Analyzing...' : 'Generate Roadmap'}
+                </Button>
 
                 {skillGapResult && (
-                  <div className="flex-1 overflow-y-auto pr-2">
-                    <div className="space-y-4">
-                      <h3 className="text-lg font-semibold sticky top-0 bg-background py-2">Your Career Roadmap</h3>
+                  <ScrollArea className="h-[400px] w-full">
+                    <div className="space-y-4 pr-4">
+                      <h3 className="text-lg font-semibold">Your Career Roadmap</h3>
                       
                       <div className="space-y-4">
                         <div>
@@ -366,7 +364,7 @@ export default function UserProfile() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </ScrollArea>
                 )}
               </div>
             </DialogContent>

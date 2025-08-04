@@ -63,7 +63,7 @@ export default function ExploreRoles() {
       setSearchResults([]);
       return;
     }
-    
+
     setIsSearching(true);
     try {
       const results = await apiService.searchDocuments(searchQuery);
@@ -236,7 +236,7 @@ export default function ExploreRoles() {
                       ))}
                     </div>
                   </div>
-                  
+
                   <div>
                     <h4 className="font-medium text-green-600 mb-2">Learning Roadmap:</h4>
                     <div className="space-y-3">
@@ -305,7 +305,7 @@ export default function ExploreRoles() {
                     <SelectValue placeholder="All Departments" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all-departments">All Departments</SelectItem>
+                    <SelectItem value="all">All Departments</SelectItem>
                     {departments.filter(dept => dept && dept.trim() !== '').map((dept) => (
                       <SelectItem key={dept} value={dept}>{dept}</SelectItem>
                     ))}
