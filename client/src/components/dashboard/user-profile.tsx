@@ -366,6 +366,7 @@ export default function UserProfile() {
                           </div>
                         </div>
                       </div>
+                      </div>
                     </ScrollArea>
                   </div>
                 )}

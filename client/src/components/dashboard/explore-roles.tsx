@@ -319,7 +319,7 @@ export default function ExploreRoles() {
                   <SelectContent>
                     <SelectItem value="all-departments">All Departments</SelectItem>
                     {departments.filter(dept => dept && dept.trim() !== '').map((dept) => (
-                      <SelectItem key={dept} value={dept}>{dept}</SelectItem>
+                      <SelectItem key={dept} value={dept || 'unknown'}>{dept}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -331,7 +331,7 @@ export default function ExploreRoles() {
                   <SelectContent>
                     <SelectItem value="all-levels">All Levels</SelectItem>
                     {levels.filter(level => level && level.trim() !== '').map((level) => (
-                      <SelectItem key={level} value={level}>{level}</SelectItem>
+                      <SelectItem key={level} value={level || 'unknown'}>{level}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
