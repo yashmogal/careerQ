@@ -5,7 +5,8 @@ import ExploreRoles from '@/components/dashboard/explore-roles';
 import UserProfile from '@/components/dashboard/user-profile';
 import Analytics from '@/components/dashboard/analytics';
 import ChatInterface from '@/components/dashboard/chat-interface';
-import { Search, User, BarChart3, MessageCircle } from 'lucide-react';
+import MentorConnection from '@/components/dashboard/mentor-connection';
+import { Search, User, BarChart3, MessageCircle, Users } from 'lucide-react';
 
 export default function EmployeeDashboard() {
   const [activeTab, setActiveTab] = useState('explore');
@@ -23,7 +24,7 @@ export default function EmployeeDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="explore" className="flex items-center gap-2">
               <Search className="h-4 w-4" />
               Explore Roles
@@ -31,6 +32,10 @@ export default function EmployeeDashboard() {
             <TabsTrigger value="chat" className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4" />
               Ask CareerQ
+            </TabsTrigger>
+            <TabsTrigger value="mentors" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Mentors
             </TabsTrigger>
             <TabsTrigger value="profile" className="flex items-center gap-2">
               <User className="h-4 w-4" />
@@ -48,6 +53,10 @@ export default function EmployeeDashboard() {
 
           <TabsContent value="chat" className="mt-6">
             <ChatInterface />
+          </TabsContent>
+
+          <TabsContent value="mentors" className="mt-6">
+            <MentorConnection />
           </TabsContent>
 
           <TabsContent value="profile" className="mt-6">

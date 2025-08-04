@@ -47,7 +47,7 @@ export class LangChainService {
       const cleanContext = context.filter(text => 
         text && 
         text.length > 10 && 
-        !text.includes('�') && 
+        !text.includes('') && 
         !text.includes('%PDF') &&
         !/^[^a-zA-Z]*$/.test(text) // Avoid purely non-alphabetic strings
       );
@@ -96,23 +96,27 @@ Question: ${query}` :
     );
 
     try {
-      const prompt = `Create a career roadmap for someone with these current skills: ${currentSkills.join(', ')}, who wants to become a ${targetRole}. They need to develop these missing skills: ${missingSkills.join(', ')}.
+      const prompt = `
+Analyze the skill gap between current and required skills for the role "${targetRole}".
 
-Provide a step-by-step roadmap with 3-4 phases, each including:
-- Step description
-- Skills to focus on
-- Estimated timeline
+Current Skills: ${currentSkills.join(', ')}
+Required Skills: ${requiredSkills.join(', ')}
+Missing Skills: ${missingSkills.join(', ')}
 
-Format as JSON with this structure:
+Create a detailed learning roadmap. Respond ONLY with valid JSON in this exact format (no markdown, no code blocks):
 {
   "roadmap": [
     {
       "step": "Phase 1: Foundation Building",
       "skills": ["skill1", "skill2"],
-      "timeline": "3-6 months"
+      "timeline": "3-6 months",
+      "description": "Focus on building core competencies",
+      "resources": ["Online courses", "Practice projects"]
     }
   ]
-}`;
+}
+
+Provide 3-4 phases with realistic timelines and specific actionable steps. Focus on the missing skills: ${missingSkills.join(', ')}.`;
 
       const response = await openai.chat.completions.create({
         model: this.model,

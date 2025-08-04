@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -8,7 +8,16 @@ import { Separator } from '@/components/ui/separator';
 import { useMutation } from '@tanstack/react-query';
 import { apiService, type ChatResponse } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
-import { MessageCircle, Send, Bot, User, FileText, Loader2 } from 'lucide-react';
+import { 
+  MessageCircle, 
+  Send, 
+  Bot, 
+  User, 
+  FileText,
+  Loader2,
+  RefreshCw,
+  Trash2
+} from 'lucide-react';
 
 interface ChatMessage {
   id: string;
@@ -54,7 +63,7 @@ export default function ChatInterface() {
         description: "Failed to get response from CareerQ. Please try again.",
         variant: "destructive",
       });
-      
+
       const errorMessage: ChatMessage = {
         id: `error-${Date.now()}`,
         type: 'assistant',
@@ -76,7 +85,7 @@ export default function ChatInterface() {
     };
 
     setMessages(prev => [...prev, userMessage]);
-    
+
     // Build conversation history for context
     const conversationHistory = messages
       .filter(msg => msg.id !== 'welcome') // Exclude welcome message
@@ -85,7 +94,7 @@ export default function ChatInterface() {
         role: msg.type === 'user' ? 'user' : 'assistant',
         content: msg.content
       }));
-    
+
     // Add current user message to history
     conversationHistory.push({
       role: 'user',
@@ -122,6 +131,19 @@ export default function ChatInterface() {
       inputRef.current.focus();
     }
   }, [chatMutation.isPending]);
+
+    // Load messages from local storage on component mount
+    useEffect(() => {
+      const storedMessages = localStorage.getItem('chatMessages');
+      if (storedMessages) {
+        setMessages(JSON.parse(storedMessages));
+      }
+    }, []);
+  
+    // Save messages to local storage whenever messages change
+    useEffect(() => {
+      localStorage.setItem('chatMessages', JSON.stringify(messages));
+    }, [messages]);
 
   const suggestedQuestions = [
     "What skills do I need to become a senior developer?",
@@ -161,7 +183,7 @@ export default function ChatInterface() {
                 <Badge variant="secondary" className="text-xs">AI-Powered</Badge>
               </div>
             </CardHeader>
-            
+
             <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
               {/* Messages Area */}
               <ScrollArea className="flex-1 px-4" ref={scrollAreaRef}>
@@ -191,7 +213,7 @@ export default function ChatInterface() {
                           }`}>
                             <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                           </div>
-                          
+
                           <div className="text-xs text-muted-foreground mt-1">
                             {message.timestamp.toLocaleTimeString()}
                           </div>
