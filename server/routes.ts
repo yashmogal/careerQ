@@ -202,8 +202,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           relevantContent: results
             .filter(r => r.documentId === doc!.id)
             .slice(0, 2)
-            .map(r => r.chunkText.substring(0, 200) + '...')
-        }));
+            .map(r => {
+              // Clean and format the text for display
+              const cleanText = r.chunkText
+                .replace(/\s+/g, ' ')
+                .trim();
+              return cleanText.length > 200 
+                ? cleanText.substring(0, 197) + '...'
+                : cleanText;
+            })
+            .filter(text => text.length > 10) // Only include meaningful content
+        }))
+        .filter(doc => doc.relevantContent.length > 0); // Only include docs with clean content
 
       res.json(response);
     } catch (error) {

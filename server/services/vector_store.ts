@@ -37,16 +37,31 @@ export class VectorStore {
       // Get all embeddings (in production, use proper vector search)
       const embeddings = await db.select().from(schema.embeddings).all();
       
-      const results = embeddings.map(embedding => {
-        const embeddingVector = JSON.parse(embedding.embedding);
-        const similarity = this.cosineSimilarity(queryEmbedding, embeddingVector);
-        
-        return {
-          documentId: embedding.documentId!,
-          chunkText: embedding.chunkText,
-          similarity
-        };
-      });
+      const results = embeddings
+        .filter(embedding => {
+          const text = embedding.chunkText;
+          // Filter out corrupted, binary, or non-readable content
+          return text && 
+                 text.length > 20 && 
+                 !text.includes('�') && 
+                 !text.includes('%PDF') &&
+                 !text.includes('endstream') &&
+                 !text.includes('endobj') &&
+                 !/^[^a-zA-Z]*$/.test(text) &&
+                 /[a-zA-Z]/.test(text) &&
+                 // Check for reasonable text-to-special-character ratio
+                 (text.match(/[a-zA-Z0-9\s]/g) || []).length / text.length > 0.7;
+        })
+        .map(embedding => {
+          const embeddingVector = JSON.parse(embedding.embedding);
+          const similarity = this.cosineSimilarity(queryEmbedding, embeddingVector);
+          
+          return {
+            documentId: embedding.documentId!,
+            chunkText: embedding.chunkText,
+            similarity
+          };
+        });
 
       // Sort by similarity and return top results
       return results

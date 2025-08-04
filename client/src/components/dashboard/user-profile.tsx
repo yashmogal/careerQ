@@ -269,44 +269,47 @@ export default function UserProfile() {
                 Analyze Skill Gap
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[90vh]">
-              <DialogHeader>
+            <DialogContent className="max-w-5xl max-h-[95vh] overflow-hidden flex flex-col">
+              <DialogHeader className="flex-shrink-0">
                 <DialogTitle>Skill Gap Analysis</DialogTitle>
                 <DialogDescription>
                   Enter your target role and required skills to get a personalized career roadmap
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="targetRole">Target Role</Label>
-                  <Input
-                    id="targetRole"
-                    placeholder="e.g., Senior Software Engineer, Product Manager"
-                    value={targetRole}
-                    onChange={(e) => setTargetRole(e.target.value)}
-                  />
+              <div className="flex flex-col space-y-4 min-h-0 flex-1">
+                <div className="flex-shrink-0 space-y-4">
+                  <div>
+                    <Label htmlFor="targetRole">Target Role</Label>
+                    <Input
+                      id="targetRole"
+                      placeholder="e.g., Senior Software Engineer, Product Manager"
+                      value={targetRole}
+                      onChange={(e) => setTargetRole(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="requiredSkills">Required Skills (comma-separated)</Label>
+                    <Textarea
+                      id="requiredSkills"
+                      placeholder="e.g., Python, Machine Learning, System Design, Team Leadership"
+                      value={requiredSkills}
+                      onChange={(e) => setRequiredSkills(e.target.value)}
+                      rows={3}
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleSkillGapAnalysis}
+                    disabled={skillGapMutation.isPending}
+                    className="w-full"
+                  >
+                    {skillGapMutation.isPending ? 'Analyzing...' : 'Generate Roadmap'}
+                  </Button>
                 </div>
-                <div>
-                  <Label htmlFor="requiredSkills">Required Skills (comma-separated)</Label>
-                  <Textarea
-                    id="requiredSkills"
-                    placeholder="e.g., Python, Machine Learning, System Design, Team Leadership"
-                    value={requiredSkills}
-                    onChange={(e) => setRequiredSkills(e.target.value)}
-                    rows={3}
-                  />
-                </div>
-                <Button 
-                  onClick={handleSkillGapAnalysis}
-                  disabled={skillGapMutation.isPending}
-                  className="w-full"
-                >
-                  {skillGapMutation.isPending ? 'Analyzing...' : 'Generate Roadmap'}
-                </Button>
 
                 {skillGapResult && (
-                  <ScrollArea className="h-[400px] w-full">
-                    <div className="space-y-4 pr-4">
+                  <div className="flex-1 min-h-0 border rounded-lg">
+                    <ScrollArea className="h-full max-h-[50vh]">
+                      <div className="space-y-4 p-4"></div>
                       <h3 className="text-lg font-semibold">Your Career Roadmap</h3>
                       
                       <div className="space-y-4">
@@ -363,8 +366,8 @@ export default function UserProfile() {
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </ScrollArea>
+                    </ScrollArea>
+                  </div>
                 )}
               </div>
             </DialogContent>
