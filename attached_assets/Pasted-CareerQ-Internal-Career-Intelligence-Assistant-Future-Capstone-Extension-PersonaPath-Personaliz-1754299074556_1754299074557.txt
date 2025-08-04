@@ -1,0 +1,100 @@
+CareerQ – Internal Career Intelligence Assistant
+Future Capstone Extension: PersonaPath – Personalized AI Career Mentor
+🎯 Product Description
+CareerQ is a LangChain-powered internal career exploration platform.   It allows employees to upload and query job role documents using natural language, enabling semantic search and contextual Q&A with LLMs.
+The capstone extension, PersonaPath, introduces personalized guidance, skill-gap analysis, roadmap planning, and mentorship matching.
+👥 Stakeholders and User Personas
+👤 Persona	📝 Description	🎯 Goals
+Employee	Workforce exploring roles	Discover internal mobility paths
+HR Manager	Maintains job role docs	Reduce ambiguity, facilitate upskilling
+Manager	Team leads & career coaches	Offer actionable growth suggestions
+L&D Analyst	Oversees skill growth & training	Track gaps and recommend modules
+Admin	System configuration and analytics	Manage uploads, access, and performance
+🏗️ Technology Stack
+⚙️ Layer	🧰 Tool/Tech
+Frontend	React, TailwindCSS
+Backend	FastAPI
+LangChain Ops	Embedding, RetrievalQA
+Vector Store	FAISS or Chroma
+LLM Provider	Qwen (via OpenRouter)
+Auth Layer	OAuth (Google/MS Login)
+Database	PostgreSQL (Capstone only)
+Session Memory	LangChain Memory (Capstone)
+🧱 Technical Architecture
+🔹 Core Flow
+UI: Chat + search + upload
+Job Upload: PDF/DOCX/TXT → Chunk → Embed → Store
+Q&A:
+Query → Retriever → Qwen LLM → Answer
+Display in chat interface
+🚀 Capstone Flow (PersonaPath)
+Stores user background and goals
+Suggests personalized roadmaps and mentors
+Visual skill gap analysis and LMS modules
+💡 Feature Breakdown
+🟦 CareerQ Core – Mini Project Features
+📁 Document Upload
+Accepts PDF, DOCX, TXT
+Extract metadata: Role title, level, dept.
+Chunks processed via LangChain
+Embeddings stored in FAISS/Chroma
+💬 Conversational Role Q&A
+User asks questions like:
+Uses vector search and Qwen for grounded responses
+🔍 Role Search Panel
+Fuzzy search across role titles
+Snippet previews from job docs
+Suggestive dropdowns
+🖼️ UI Components
+Upload box (HR only)
+Role Q&A chat window
+Role title search field
+🟩 PersonaPath – Capstone Features
+🧑‍💻 Personalization & Session Memory
+Store user’s role, skills, goals
+Persistent memory via LangChain agents
+📊 Skill Gap Analysis
+Compare user's current skills vs desired roles
+Visualize missing areas
+🗺️ Career Roadmap Generator
+Generate steps to reach target role
+Include lateral/intermediate roles
+🧑‍🏫 Mentorship & Learning
+Recommend mentors based on journey similarity
+Suggest internal LMS modules + expected outcomes
+📈 Admin Analytics
+Search trends, unanswered questions
+Interaction stats, department-level dashboards
+🔐 Access Control & Auth
+OAuth Login: Google / Microsoft
+Permissions:
+👩‍💼 Employee: Chat, Q&A, Roadmap
+🧑‍💼 HR: Upload, Tag Roles
+🛠️ Admin: Analytics, Config
+Capstone Only:
+🏢 Departmental data isolation
+🧠 User context memory
+🧪 Testing & Quality Assurance
+✅ Unit tests for backend APIs
+🎯 Retrieval QA precision metrics
+🧑‍🔬 Frontend UX usability tests
+🚀 Performance Benchmarks:
+⚡ Embedding latency
+🧠 LLM response time
+🔒 Security audits on auth/upload paths
+📊 Success Metrics (KPIs)
+📈 KPI	📝 Description
+Active Users	Engagement across workforce
+Role Queries per Week	Usage frequency
+Upload Completion Rate	HR onboarding success
+Skill Gap Maps	Personalization relevance
+Mentorship Requests	Insight-to-action conversion
+Top Queried Roles	Career trend analytics
+Module CTR	Learning engagement
+Response Satisfaction	Feedback via thumbs/stars in chat UI
+💬 Sample Queries & Responses
+❓ Query Example	💡 Response Preview
+Can a designer transition to product owner?	✅ Yes, with stakeholder mgmt and product thinking skills.
+What tools does a machine learning engineer use?	🧠 Python, TensorFlow, MLFlow…
+Which internal mentor helps with marketing roles?	👩‍💼 Try Priya S. – transitioned from Sales to Marketing.
+✅ This PRD supports the phased development from an internal role Q&A tool to a full-fledged personalized AI mentor.

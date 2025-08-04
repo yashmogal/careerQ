@@ -1,0 +1,127 @@
+TASK: Build CareerQ App with Role-Based Authentication, Dashboards, and Full PRD Functionality (Using SQLite)
+
+🎯 OBJECTIVE: Develop a fully functional CareerQ web application using FastAPI (backend) and React + TailwindCSS (frontend), powered by LangChain for semantic search and Q&A. The app must support three distinct user roles—Employee, HR, and Admin—with separate dashboards and feature sets. All functionality must work as described in the PRD.
+
+🧩 CORE REQUIREMENTS:
+
+1. 🔐 Authentication System
+Implement a login page for all users (Employee, HR, Admin).
+
+No self-registration: only Admin can add HR or Employee accounts.
+
+Authenticate users against a SQLite database.
+
+Store user role (employee, hr, admin) in the database and session.
+
+Use dummy credentials for testing:
+
+Admin: admin@careerq.com / admin123
+
+HR: hr@careerq.com / hr123
+
+Employee: employee@careerq.com / emp123
+
+2. 🧭 Role-Based Routing & Dashboards
+After login, redirect users to their respective dashboards:
+
+/dashboard/admin
+
+/dashboard/hr
+
+/dashboard/employee
+
+Each dashboard must have unique components and functionality:
+
+Employee Dashboard:
+
+Tabs: Explore Roles, My Profile, Quick Analytics
+
+Explore Roles: Search bar + filters (department, level)
+
+My Profile: Show stored role, skills, goals
+
+Quick Analytics: Display personalized insights
+
+HR Dashboard:
+
+Upload job role documents (PDF, DOCX, TXT)
+
+Tag metadata: title, level, department
+
+View uploaded roles
+
+Admin Dashboard:
+
+Add/remove HR and Employee accounts
+
+View system analytics (search trends, usage stats)
+
+Manage access and configuration
+
+3. 📁 Job Role Upload & Retrieval
+HR uploads job descriptions → chunked → embedded via LangChain → stored in FAISS/Chroma.
+
+Employees can query roles using natural language.
+
+Qwen LLM generates contextual answers via RetrievalQA.
+
+4. 🔍 Explore Career Opportunities
+Employee tab “Explore Roles” must support:
+
+Fuzzy search across role titles
+
+Quick filters (e.g., department, level)
+
+Snippet previews from job descriptions
+
+5. 🧠 PersonaPath (Capstone Features)
+Store employee background, goals, and skills
+
+Skill gap analysis: compare current vs desired roles
+
+Career roadmap generator: suggest intermediate steps
+
+Recommend mentors and LMS modules
+
+6. 🧪 Testing & Validation
+Test login flow for all roles
+
+Validate dashboard routing and tab functionality
+
+Upload sample roles as HR and confirm visibility for employees
+
+Test search, filters, Q&A, and roadmap generation
+
+Ensure all buttons and UI components perform their intended actions
+
+No console errors; all API calls must return expected results
+
+📦 TECH STACK
+
+Frontend: React + TailwindCSS
+
+Backend: FastAPI
+
+Database: SQLite
+
+Auth: Custom login with role check
+
+LangChain: Document ingestion, embedding, RetrievalQA
+
+Vector Store: FAISS or Chroma
+
+LLM: Qwen via OpenRouter
+
+✅ FINAL EXPECTATION
+
+Fully working login system with role-based access
+
+Separate dashboards for Employee, HR, and Admin
+
+All features from the PRD implemented and functional
+
+Clean routing, responsive UI, and error-free backend
+
+Dummy credentials usable for testing
+
+No broken buttons, tabs, or components

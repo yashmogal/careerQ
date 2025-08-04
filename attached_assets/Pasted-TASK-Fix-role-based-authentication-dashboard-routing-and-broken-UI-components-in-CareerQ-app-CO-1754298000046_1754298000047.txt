@@ -1,0 +1,103 @@
+TASK: Fix role-based authentication, dashboard routing, and broken UI components in CareerQ app.
+
+CONTEXT: We’ve built CareerQ using LangChain and deployed it via Replit. The app includes role-based dashboards for Employee, HR, and Admin. However, several functionalities are broken or incomplete. Please address the following issues to ensure smooth operation across all user roles.
+
+1. ROLE-BASED AUTHENTICATION & DASHBOARD ROUTING
+
+Problem:
+
+Login does not correctly identify user roles (Employee, HR, Admin).
+
+All users are routed to the same dashboard regardless of role.
+
+Role-specific dashboards (Employee, HR, Admin) are not loading correctly.
+
+Fix:
+
+Implement proper role-based authentication using OAuth (Google/MS).
+
+After login, route users to their respective dashboards:
+
+/dashboard/employee
+
+/dashboard/hr
+
+/dashboard/admin
+
+Store user role in session or JWT token and use it to conditionally render dashboard components.
+
+2. EMPLOYEE DASHBOARD ISSUES
+
+Problem:
+
+Tabs like “Explore Roles,” “My Profile,” and “Quick Analytics” are not functioning.
+
+UI loads but no data is fetched or displayed.
+
+Fix:
+
+Ensure each tab fetches relevant data from backend:
+
+“Explore Roles”: Fetch available roles from job postings DB.
+
+“My Profile”: Load user’s stored role, skills, and goals.
+
+“Quick Analytics”: Show personalized insights (e.g., top queried roles, skill gaps).
+
+Add loading states and error handling for each tab.
+
+3. HR ROLE POSTING BLOCKED
+
+Problem:
+
+HR users cannot log in or access the role upload interface.
+
+As a result, no job roles are available for employees to explore.
+
+Fix:
+
+Enable HR login and route to /dashboard/hr.
+
+Add working upload form for PDF/DOCX/TXT job descriptions.
+
+On successful upload, store metadata (title, level, department) and embed content using LangChain.
+
+Ensure uploaded roles are visible in the employee “Explore Roles” tab.
+
+4. EXPLORE CAREER OPPORTUNITIES – SEARCH & FILTERS
+
+Problem:
+
+Search bar and quick filters in the “Explore Roles” tab are non-functional.
+
+No results are shown even when roles exist.
+
+Fix:
+
+Implement fuzzy search across role titles using backend API.
+
+Add filter options (e.g., department, level) and connect them to query logic.
+
+Display matching roles with snippet previews and metadata.
+
+TESTING & VALIDATION
+
+Test login flow for all roles.
+
+Verify dashboard routing and tab functionality.
+
+Upload sample roles as HR and confirm visibility for employees.
+
+Test search and filters with multiple role entries.
+
+Ensure no console errors and all API calls return expected results.
+
+OPTIONAL ENHANCEMENTS (if time permits)
+
+Add toast notifications for success/failure (e.g., role upload, login).
+
+Add role-based sidebar navigation.
+
+Improve responsiveness for mobile view.
+
+Please implement these changes and confirm that the app runs smoothly across all roles. Let me know if you need sample role documents or test accounts.
