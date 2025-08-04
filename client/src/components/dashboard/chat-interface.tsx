@@ -36,7 +36,8 @@ export default function ChatInterface() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const chatMutation = useMutation({
-    mutationFn: (query: string) => apiService.chatQuery(query),
+    mutationFn: (data: {query: string, conversationHistory: Array<{role: string, content: string}>}) => 
+      apiService.chatQuery(data.query, data.conversationHistory),
     onSuccess: (response: ChatResponse) => {
       const assistantMessage: ChatMessage = {
         id: response.id,
@@ -75,7 +76,26 @@ export default function ChatInterface() {
     };
 
     setMessages(prev => [...prev, userMessage]);
-    chatMutation.mutate(inputMessage.trim());
+    
+    // Build conversation history for context
+    const conversationHistory = messages
+      .filter(msg => msg.id !== 'welcome') // Exclude welcome message
+      .slice(-10) // Keep last 10 messages
+      .map(msg => ({
+        role: msg.type === 'user' ? 'user' : 'assistant',
+        content: msg.content
+      }));
+    
+    // Add current user message to history
+    conversationHistory.push({
+      role: 'user',
+      content: inputMessage.trim()
+    });
+
+    chatMutation.mutate({
+      query: inputMessage.trim(),
+      conversationHistory
+    });
     setInputMessage('');
   };
 

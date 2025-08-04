@@ -89,8 +89,20 @@ export class ApiService {
     return response.json();
   }
 
-  async chatQuery(query: string): Promise<ChatResponse> {
-    const response = await authenticatedRequest('POST', '/api/chat/query', { query });
+  async chatQuery(query: string, conversationHistory?: Array<{role: string, content: string}>): Promise<ChatResponse> {
+    const response = await fetch('/api/chat/query', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ query, conversationHistory }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to send chat query');
+    }
+
     return response.json();
   }
 
@@ -149,6 +161,16 @@ export class ApiService {
 
   async deleteDocument(id: string): Promise<void> {
     await authenticatedRequest('DELETE', `/api/documents/${id}`);
+  }
+
+  private getHeaders(): Headers {
+    const headers = new Headers();
+    const token = localStorage.getItem('auth_token');
+    if (token) {
+      headers.append('Authorization', `Bearer ${token}`);
+    }
+    headers.append('Content-Type', 'application/json');
+    return headers;
   }
 }
 

@@ -258,17 +258,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Q&A Chat routes
   app.post("/api/chat/query", authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
-      const { query } = req.body;
+      const { query, conversationHistory = [] } = req.body;
       if (!query || !req.user) {
         return res.status(400).json({ message: "Query required" });
       }
 
-      // Search for relevant documents
-      const similarChunks = await vectorStore.searchSimilar(query, 5);
-      const context = similarChunks.map(chunk => chunk.chunkText);
+      // Search for relevant documents (if any exist)
+      const similarChunks = await vectorStore.searchSimilar(query, 3);
+      const context = similarChunks
+        .map(chunk => chunk.chunkText)
+        .filter(text => 
+          text && 
+          text.length > 10 && 
+          !text.includes('�') && 
+          !text.includes('%PDF') &&
+          !/^[^a-zA-Z]*$/.test(text)
+        );
       
-      // Generate response using LLM
-      const response = await langchainService.generateResponse(query, context);
+      // Generate response using LLM with conversation history
+      const response = await langchainService.generateResponse(query, context, conversationHistory);
       
       // Store query and response
       const queryRecord = await storage.createQuery({
@@ -278,14 +286,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         documentsReferenced: JSON.stringify(similarChunks.map(c => c.documentId))
       });
 
+      // Only return clean, readable sources
+      const cleanSources = similarChunks
+        .filter(chunk => 
+          chunk.chunkText && 
+          chunk.chunkText.length > 20 && 
+          !chunk.chunkText.includes('�') && 
+          !chunk.chunkText.includes('%PDF') &&
+          /[a-zA-Z]/.test(chunk.chunkText)
+        )
+        .slice(0, 2) // Limit to 2 clean sources
+        .map(chunk => ({
+          documentId: chunk.documentId,
+          relevantText: chunk.chunkText.substring(0, 150) + '...'
+        }));
+
       res.json({
         id: queryRecord.id,
         query,
         response,
-        sources: similarChunks.map(chunk => ({
-          documentId: chunk.documentId,
-          relevantText: chunk.chunkText.substring(0, 200) + '...'
-        }))
+        sources: cleanSources
       });
     } catch (error) {
       console.error('Chat query error:', error);
