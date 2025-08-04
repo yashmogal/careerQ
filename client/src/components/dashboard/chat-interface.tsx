@@ -154,7 +154,7 @@ export default function ChatInterface() {
         {/* Chat Interface */}
         <div className="lg:col-span-3">
           <Card className="h-[600px] flex flex-col">
-            <CardHeader className="pb-3">
+            <CardHeader className="pb-3 flex-shrink-0">
               <div className="flex items-center gap-2">
                 <Bot className="h-4 w-4 text-primary" />
                 <span className="text-sm font-medium">CareerQ Assistant</span>
@@ -162,7 +162,7 @@ export default function ChatInterface() {
               </div>
             </CardHeader>
             
-            <CardContent className="flex-1 flex flex-col p-0">
+            <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
               {/* Messages Area */}
               <ScrollArea className="flex-1 px-4" ref={scrollAreaRef}>
                 <div className="space-y-4 pb-4">
@@ -172,7 +172,7 @@ export default function ChatInterface() {
                         message.type === 'user' ? 'flex-row-reverse' : 'flex-row'
                       }`}>
                         {/* Avatar */}
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm ${
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0 ${
                           message.type === 'user' 
                             ? 'bg-primary' 
                             : 'bg-gradient-to-br from-purple-500 to-blue-500'
@@ -181,15 +181,15 @@ export default function ChatInterface() {
                         </div>
 
                         {/* Message Content */}
-                        <div className={`flex-1 max-w-[80%] ${
+                        <div className={`flex-1 min-w-0 ${
                           message.type === 'user' ? 'text-right' : 'text-left'
                         }`}>
-                          <div className={`inline-block p-3 rounded-lg ${
+                          <div className={`inline-block p-3 rounded-lg max-w-full break-words ${
                             message.type === 'user'
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-muted'
                           }`}>
-                            <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                            <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                           </div>
                           
                           <div className="text-xs text-muted-foreground mt-1">
@@ -200,19 +200,19 @@ export default function ChatInterface() {
 
                       {/* Sources */}
                       {message.sources && message.sources.length > 0 && (
-                        <div className="ml-11 space-y-2">
+                        <div className={`space-y-2 ${message.type === 'user' ? 'mr-11' : 'ml-11'}`}>
                           <div className="text-xs text-muted-foreground font-medium">
                             Sources:
                           </div>
                           {message.sources.map((source, index) => (
-                            <div key={index} className="bg-blue-50 border border-blue-200 rounded p-2">
+                            <div key={index} className="bg-blue-50 border border-blue-200 rounded p-2 break-words">
                               <div className="flex items-center gap-2 mb-1">
-                                <FileText className="h-3 w-3 text-blue-600" />
+                                <FileText className="h-3 w-3 text-blue-600 flex-shrink-0" />
                                 <span className="text-xs font-medium text-blue-800">
                                   Document Reference
                                 </span>
                               </div>
-                              <p className="text-xs text-blue-700">
+                              <p className="text-xs text-blue-700 break-words">
                                 {source.relevantText}
                               </p>
                             </div>
@@ -225,10 +225,10 @@ export default function ChatInterface() {
                   {/* Loading indicator */}
                   {chatMutation.isPending && (
                     <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white flex-shrink-0">
                         <Bot className="h-4 w-4" />
                       </div>
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <div className="bg-muted p-3 rounded-lg inline-block">
                           <div className="flex items-center gap-2">
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -243,10 +243,10 @@ export default function ChatInterface() {
                 </div>
               </ScrollArea>
 
-              <Separator />
+              <Separator className="flex-shrink-0" />
 
               {/* Input Area */}
-              <div className="p-4">
+              <div className="p-4 flex-shrink-0">
                 <div className="flex gap-2">
                   <Input
                     ref={inputRef}
@@ -261,6 +261,7 @@ export default function ChatInterface() {
                     onClick={handleSendMessage}
                     disabled={!inputMessage.trim() || chatMutation.isPending}
                     size="icon"
+                    className="flex-shrink-0"
                   >
                     <Send className="h-4 w-4" />
                   </Button>
