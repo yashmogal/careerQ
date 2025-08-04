@@ -12,8 +12,8 @@ import { Search, Filter, TrendingUp, MapPin, Clock } from 'lucide-react';
 
 export default function ExploreRoles() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [departmentFilter, setDepartmentFilter] = useState('');
-  const [levelFilter, setLevelFilter] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState('all-departments');
+  const [levelFilter, setLevelFilter] = useState('all-levels');
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [selectedRole, setSelectedRole] = useState<string>('');
@@ -185,15 +185,24 @@ export default function ExploreRoles() {
 
           {transitionMutation.data && (
             <Card>
-              <CardHeader>
-                <CardTitle className="text-green-600">
-                  Your Transition Roadmap to {transitionMutation.data.targetRole}
-                </CardTitle>
-                <CardDescription>
-                  Here's your personalized path to transition into this role
-                </CardDescription>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-green-600">
+                    Your Transition Roadmap to {transitionMutation.data.targetRole}
+                  </CardTitle>
+                  <CardDescription>
+                    Here's your personalized path to transition into this role
+                  </CardDescription>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => transitionMutation.reset()}
+                >
+                  Back to Roles
+                </Button>
               </CardHeader>
-              <CardContent>
+              <CardContent className="max-h-96 overflow-y-auto">
                 <div className="space-y-4">
                   <div>
                     <h4 className="font-medium text-red-600 mb-2">Skills to Develop:</h4>
@@ -274,7 +283,7 @@ export default function ExploreRoles() {
                     <SelectValue placeholder="All Departments" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Departments</SelectItem>
+                    <SelectItem value="all-departments">All Departments</SelectItem>
                     {departments.map((dept) => (
                       <SelectItem key={dept} value={dept}>{dept}</SelectItem>
                     ))}
@@ -286,24 +295,24 @@ export default function ExploreRoles() {
                     <SelectValue placeholder="All Levels" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Levels</SelectItem>
+                    <SelectItem value="all-levels">All Levels</SelectItem>
                     {levels.map((level) => (
                       <SelectItem key={level} value={level}>{level}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
 
-                {(departmentFilter || levelFilter) && (
+                {(departmentFilter && departmentFilter !== 'all-departments') || (levelFilter && levelFilter !== 'all-levels') ? (
                   <Button
                     variant="outline"
                     onClick={() => {
-                      setDepartmentFilter('');
-                      setLevelFilter('');
+                      setDepartmentFilter('all-departments');
+                      setLevelFilter('all-levels');
                     }}
                   >
                     Clear Filters
                   </Button>
-                )}
+                ) : null}
               </div>
             </CardContent>
           </Card>

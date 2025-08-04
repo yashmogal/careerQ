@@ -10,15 +10,15 @@ import { Users, MessageSquare, Calendar, Filter } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function MentorConnection() {
-  const [departmentFilter, setDepartmentFilter] = useState('');
-  const [expertiseFilter, setExpertiseFilter] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState('all-departments');
+  const [expertiseFilter, setExpertiseFilter] = useState('all-expertise');
   const { toast } = useToast();
 
   const { data: mentors, isLoading } = useQuery({
     queryKey: ['/api/personapath/mentors', { department: departmentFilter, expertise: expertiseFilter }],
     queryFn: () => apiService.getMentors({ 
-      department: departmentFilter || undefined, 
-      expertise: expertiseFilter || undefined 
+      department: (departmentFilter && departmentFilter !== 'all-departments') ? departmentFilter : undefined, 
+      expertise: (expertiseFilter && expertiseFilter !== 'all-expertise') ? expertiseFilter : undefined 
     }),
   });
 
@@ -51,7 +51,7 @@ export default function MentorConnection() {
                 <SelectValue placeholder="All Departments" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Departments</SelectItem>
+                <SelectItem value="all-departments">All Departments</SelectItem>
                 {departments.map((dept) => (
                   <SelectItem key={dept} value={dept}>{dept}</SelectItem>
                 ))}
@@ -63,19 +63,19 @@ export default function MentorConnection() {
                 <SelectValue placeholder="All Expertise" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Expertise</SelectItem>
+                <SelectItem value="all-expertise">All Expertise</SelectItem>
                 {allExpertise.map((expertise) => (
                   <SelectItem key={expertise} value={expertise}>{expertise}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
 
-            {(departmentFilter || expertiseFilter) && (
+            {((departmentFilter && departmentFilter !== 'all-departments') || (expertiseFilter && expertiseFilter !== 'all-expertise')) && (
               <Button
                 variant="outline"
                 onClick={() => {
-                  setDepartmentFilter('');
-                  setExpertiseFilter('');
+                  setDepartmentFilter('all-departments');
+                  setExpertiseFilter('all-expertise');
                 }}
               >
                 Clear Filters
@@ -161,13 +161,13 @@ export default function MentorConnection() {
               <div className="text-gray-500">
                 No mentors found matching your criteria.
               </div>
-              {(departmentFilter || expertiseFilter) && (
+              {((departmentFilter && departmentFilter !== 'all-departments') || (expertiseFilter && expertiseFilter !== 'all-expertise')) && (
                 <Button
                   variant="outline"
                   className="mt-4"
                   onClick={() => {
-                    setDepartmentFilter('');
-                    setExpertiseFilter('');
+                    setDepartmentFilter('all-departments');
+                    setExpertiseFilter('all-expertise');
                   }}
                 >
                   Clear Filters
