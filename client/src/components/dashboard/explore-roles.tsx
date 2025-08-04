@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,19 @@ export default function ExploreRoles() {
   const [isSearching, setIsSearching] = useState(false);
   const [selectedRole, setSelectedRole] = useState<string>('');
   const { toast } = useToast();
+
+  // Debounced search effect
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (searchQuery.trim()) {
+        handleSearch();
+      } else {
+        setSearchResults([]);
+      }
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchQuery]);
 
   const { data: documents, isLoading } = useQuery({
     queryKey: ['/api/documents', { department: departmentFilter, level: levelFilter }],
@@ -46,14 +59,23 @@ export default function ExploreRoles() {
   });
 
   const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
+    if (!searchQuery.trim()) {
+      setSearchResults([]);
+      return;
+    }
     
     setIsSearching(true);
     try {
       const results = await apiService.searchDocuments(searchQuery);
-      setSearchResults(results);
+      setSearchResults(results || []);
     } catch (error) {
       console.error('Search failed:', error);
+      toast({
+        title: "Search Error",
+        description: "Failed to search documents. Please try again.",
+        variant: "destructive",
+      });
+      setSearchResults([]);
     } finally {
       setIsSearching(false);
     }
@@ -272,8 +294,8 @@ export default function ExploreRoles() {
                     onKeyPress={handleKeyPress}
                   />
                 </div>
-                <Button onClick={handleSearch} disabled={isSearching}>
-                  {isSearching ? 'Searching...' : 'Search'}
+                <Button onClick={handleSearch} disabled={isSearching} variant="outline">
+                  {isSearching ? 'Searching...' : 'Manual Search'}
                 </Button>
               </div>
 
@@ -284,7 +306,7 @@ export default function ExploreRoles() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all-departments">All Departments</SelectItem>
-                    {departments.map((dept) => (
+                    {departments.filter(dept => dept && dept.trim() !== '').map((dept) => (
                       <SelectItem key={dept} value={dept}>{dept}</SelectItem>
                     ))}
                   </SelectContent>
@@ -296,7 +318,7 @@ export default function ExploreRoles() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all-levels">All Levels</SelectItem>
-                    {levels.map((level) => (
+                    {levels.filter(level => level && level.trim() !== '').map((level) => (
                       <SelectItem key={level} value={level}>{level}</SelectItem>
                     ))}
                   </SelectContent>

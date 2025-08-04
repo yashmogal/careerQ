@@ -136,7 +136,13 @@ export default function ChatInterface() {
     useEffect(() => {
       const storedMessages = localStorage.getItem('chatMessages');
       if (storedMessages) {
-        setMessages(JSON.parse(storedMessages));
+        const parsedMessages = JSON.parse(storedMessages);
+        // Convert timestamp strings back to Date objects
+        const messagesWithDates = parsedMessages.map((msg: any) => ({
+          ...msg,
+          timestamp: new Date(msg.timestamp)
+        }));
+        setMessages(messagesWithDates);
       }
     }, []);
   
