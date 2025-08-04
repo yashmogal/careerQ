@@ -197,23 +197,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .map(doc => ({
           id: doc!.id,
           title: doc!.title,
+          filename: doc!.filename,
           department: doc!.department,
           level: doc!.level,
           relevantContent: results
             .filter(r => r.documentId === doc!.id)
-            .slice(0, 2)
+            .slice(0, 3)
             .map(r => {
               // Clean and format the text for display
               const cleanText = r.chunkText
                 .replace(/\s+/g, ' ')
+                .replace(/[^\w\s\.,!?-]/g, '') // Remove special characters
                 .trim();
-              return cleanText.length > 200 
-                ? cleanText.substring(0, 197) + '...'
+              return cleanText.length > 150 
+                ? cleanText.substring(0, 147) + '...'
                 : cleanText;
             })
-            .filter(text => text.length > 10) // Only include meaningful content
+            .filter(text => text.length > 20 && /[a-zA-Z]/.test(text)) // Only meaningful content with letters
         }))
-        .filter(doc => doc.relevantContent.length > 0); // Only include docs with clean content
+        .filter(doc => doc.relevantContent.length > 0) // Only include docs with clean content
+        .sort((a, b) => {
+          // Sort by relevance - documents with query terms in title first
+          const queryLower = q.toLowerCase();
+          const aInTitle = a.title.toLowerCase().includes(queryLower) ? 1 : 0;
+          const bInTitle = b.title.toLowerCase().includes(queryLower) ? 1 : 0;
+          return bInTitle - aInTitle;
+        });
 
       res.json(response);
     } catch (error) {

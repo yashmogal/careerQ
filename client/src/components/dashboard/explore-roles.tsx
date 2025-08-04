@@ -67,7 +67,19 @@ export default function ExploreRoles() {
     setIsSearching(true);
     try {
       const results = await apiService.searchDocuments(searchQuery);
-      setSearchResults(results || []);
+      // Filter results to ensure they're relevant to the search query
+      const filteredResults = (results || []).filter(doc => {
+        const searchTerm = searchQuery.toLowerCase();
+        return (
+          doc.title.toLowerCase().includes(searchTerm) ||
+          (doc.filename && doc.filename.toLowerCase().includes(searchTerm)) ||
+          (doc.department && doc.department.toLowerCase().includes(searchTerm)) ||
+          (doc.relevantContent && doc.relevantContent.some((content: string) => 
+            content.toLowerCase().includes(searchTerm)
+          ))
+        );
+      });
+      setSearchResults(filteredResults);
     } catch (error) {
       console.error('Search failed:', error);
       toast({
@@ -305,7 +317,7 @@ export default function ExploreRoles() {
                     <SelectValue placeholder="All Departments" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Departments</SelectItem>
+                    <SelectItem value="all-departments">All Departments</SelectItem>
                     {departments.filter(dept => dept && dept.trim() !== '').map((dept) => (
                       <SelectItem key={dept} value={dept}>{dept}</SelectItem>
                     ))}

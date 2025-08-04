@@ -308,9 +308,9 @@ export default function UserProfile() {
 
                 {skillGapResult && (
                   <div className="flex-1 min-h-0 border rounded-lg">
-                    <ScrollArea className="h-full max-h-[50vh]">
-                      <div className="space-y-4 p-4"></div>
-                      <h3 className="text-lg font-semibold">Your Career Roadmap</h3>
+                    <ScrollArea className="h-[60vh] w-full">
+                      <div className="space-y-4 p-4">
+                        <h3 className="text-lg font-semibold">Your Career Roadmap</h3>
                       
                       <div className="space-y-4">
                         <div>
