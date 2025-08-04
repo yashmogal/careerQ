@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { authenticatedRequest } from '@/lib/auth';
 import { apiService } from '@/lib/api';
@@ -268,70 +269,101 @@ export default function UserProfile() {
                 Analyze Skill Gap
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden">
               <DialogHeader>
                 <DialogTitle>Skill Gap Analysis</DialogTitle>
                 <DialogDescription>
                   Enter your target role and required skills to get a personalized career roadmap
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="targetRole">Target Role</Label>
-                  <Input
-                    id="targetRole"
-                    placeholder="e.g., Senior Software Engineer, Product Manager"
-                    value={targetRole}
-                    onChange={(e) => setTargetRole(e.target.value)}
-                  />
+              <div className="flex flex-col h-full overflow-hidden">
+                <div className="space-y-4 mb-4">
+                  <div>
+                    <Label htmlFor="targetRole">Target Role</Label>
+                    <Input
+                      id="targetRole"
+                      placeholder="e.g., Senior Software Engineer, Product Manager"
+                      value={targetRole}
+                      onChange={(e) => setTargetRole(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="requiredSkills">Required Skills (comma-separated)</Label>
+                    <Textarea
+                      id="requiredSkills"
+                      placeholder="e.g., Python, Machine Learning, System Design, Team Leadership"
+                      value={requiredSkills}
+                      onChange={(e) => setRequiredSkills(e.target.value)}
+                      rows={3}
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleSkillGapAnalysis}
+                    disabled={skillGapMutation.isPending}
+                    className="w-full"
+                  >
+                    {skillGapMutation.isPending ? 'Analyzing...' : 'Generate Roadmap'}
+                  </Button>
                 </div>
-                <div>
-                  <Label htmlFor="requiredSkills">Required Skills (comma-separated)</Label>
-                  <Textarea
-                    id="requiredSkills"
-                    placeholder="e.g., Python, Machine Learning, System Design, Team Leadership"
-                    value={requiredSkills}
-                    onChange={(e) => setRequiredSkills(e.target.value)}
-                    rows={3}
-                  />
-                </div>
-                <Button 
-                  onClick={handleSkillGapAnalysis}
-                  disabled={skillGapMutation.isPending}
-                  className="w-full"
-                >
-                  {skillGapMutation.isPending ? 'Analyzing...' : 'Generate Roadmap'}
-                </Button>
 
                 {skillGapResult && (
-                  <div className="mt-6 space-y-4">
-                    <h3 className="text-lg font-semibold">Your Career Roadmap</h3>
-                    
-                    <div>
-                      <h4 className="font-medium text-red-600 mb-2">Skills to Develop:</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {skillGapResult.missingSkills.map((skill: string) => (
-                          <Badge key={skill} variant="destructive">{skill}</Badge>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-medium text-green-600 mb-2">Roadmap:</h4>
-                      <div className="space-y-3">
-                        {skillGapResult.roadmap.map((phase: any, index: number) => (
-                          <div key={index} className="border rounded-lg p-3">
-                            <h5 className="font-medium">{phase.step}</h5>
-                            <p className="text-sm text-gray-600 mt-1">Timeline: {phase.timeline}</p>
-                            <div className="flex flex-wrap gap-1 mt-2">
-                              {phase.skills.map((skill: string) => (
-                                <Badge key={skill} variant="outline" className="text-xs">
-                                  {skill}
-                                </Badge>
-                              ))}
-                            </div>
+                  <div className="flex-1 overflow-y-auto pr-2">
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold sticky top-0 bg-background py-2">Your Career Roadmap</h3>
+                      
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-medium text-red-600 mb-2">Skills to Develop:</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {skillGapResult.missingSkills.map((skill: string) => (
+                              <Badge key={skill} variant="destructive">{skill}</Badge>
+                            ))}
                           </div>
-                        ))}
+                        </div>
+
+                        <div>
+                          <h4 className="font-medium text-green-600 mb-2">Learning Roadmap:</h4>
+                          <div className="space-y-3">
+                            {skillGapResult.roadmap.map((phase: any, index: number) => (
+                              <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                                <div className="flex items-start justify-between mb-2">
+                                  <h5 className="font-medium text-lg">{phase.step}</h5>
+                                  <Badge variant="outline" className="ml-2">
+                                    {phase.timeline}
+                                  </Badge>
+                                </div>
+                                
+                                {phase.description && (
+                                  <p className="text-sm text-gray-600 mb-3">{phase.description}</p>
+                                )}
+                                
+                                <div className="mb-3">
+                                  <span className="text-sm font-medium text-gray-700">Skills to focus on:</span>
+                                  <div className="flex flex-wrap gap-1 mt-1">
+                                    {phase.skills.map((skill: string) => (
+                                      <Badge key={skill} variant="outline" className="text-xs">
+                                        {skill}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {phase.resources && phase.resources.length > 0 && (
+                                  <div>
+                                    <span className="text-sm font-medium text-gray-700">Recommended resources:</span>
+                                    <div className="flex flex-wrap gap-1 mt-1">
+                                      {phase.resources.map((resource: string, idx: number) => (
+                                        <Badge key={idx} variant="secondary" className="text-xs">
+                                          {resource}
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
